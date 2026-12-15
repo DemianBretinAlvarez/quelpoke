@@ -1,70 +1,18 @@
-name: CI - Build Docker Image
- 
+name: ci
 on:
-
   push:
-
     branches: [main]
-
-  workflow_dispatch:
- 
-permissions:
-
-  contents: read
-
-  packages: write
- 
 jobs:
-
-  build-and-push:
-
+  build:
     runs-on: ubuntu-latest
-
     steps:
-
-      - name: Checkout code
-
-        uses: actions/checkout@v4
- 
-      - name: Login to GitHub Container Registry
-
-        uses: docker/login-action@v3
-
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
         with:
-
-          registry: ghcr.io
-
-          username: ${{ github.actor }}
-
-          password: ${{ secrets.GITHUB_TOKEN }}
- 
-      - name: Extract Docker metadata
-
-        id: meta
-
-        uses: docker/metadata-action@v5
-
+          registry: europe-west1-docker.pkg.dev
+          username: _json_key
+          password: ${{ secrets.GCP_SA_KEY }}
+      - uses: docker/build-push-action@v6
         with:
-
-          images: ghcr.io/${{ github.repository }}
-
-          tags: |
-
-            type=raw,value=latest
-
-            type=sha
- 
-      - name: Build and push image
-
-        uses: docker/build-push-action@v6
-
-        with:
-
-          context: .
-
           push: true
-
-          tags: ${{ steps.meta.outputs.tags }}
-
-          labels: ${{ steps.meta.outputs.labels }}
- 
+          tags: europe-west1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/quelpoke/quelpoke-demian//quelpoke:1.0.0
