@@ -15,4 +15,4 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           push: true
-          tags: europe-west1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/quelpoke/quelpoke-demian//quelpoke:1.0.0
+          tags: europe-west1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/quelpoke/quelpoke-demian/quelpoke:1.0.0
