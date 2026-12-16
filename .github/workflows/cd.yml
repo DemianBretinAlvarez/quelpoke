@@ -29,6 +29,6 @@ jobs:
 
       - name: Deploy to GKE
         run: |
-          sed -i "s|:latest|:${{ github.event.workflow_run.head_sha }}|" k8s/deployment.yaml
           kubectl apply -f k8s/
-          kubectl rollout status deployment/quelpoke -n quelpoke --timeout=180s
+          kubectl rollout restart deployment/quelpoke -n ${{ vars.K8S_NAMESPACE }}
+          kubectl rollout status deployment/quelpoke -n ${{ vars.K8S_NAMESPACE }} --timeout=180s
