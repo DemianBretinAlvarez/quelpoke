@@ -1,49 +1,23 @@
-name: CD - Deploy quelpoke
- 
+name: cd
 on:
-
   workflow_run:
-
-    workflows: ["CI - Build Docker Image"]
-
+    workflows: [ci]
     types: [completed]
-
-    branches: [main]
-
-  workflow_dispatch:
- 
 jobs:
-
   deploy:
-
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
-
     steps:
-
-      - name: Deploy via SSH
-
-        uses: appleboy/ssh-action@v1
-
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
         with:
-
-          host: ${{ secrets.GCP_VM_IP }}
-
-          username: ${{ secrets.GCP_VM_USER }}
-
-          key: ${{ secrets.SSH_KEY }}
-
-          script: |
-
-            IMAGE="${{ vars.ARTIFACT_LOCATION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPO_ID }}/quelpoke:latest"
-
-            gcloud auth configure-docker ${{ vars.ARTIFACT_LOCATION }}-docker.pkg.dev --quiet
-
-            docker pull "$IMAGE"
-
-            docker stop quelpoke || true
-
-            docker rm quelpoke || true
-
-            docker run -d --name quelpoke --restart unless-stopped -p 80:8080 "$IMAGE"
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ secrets.GCP_CLUSTER }}
+          location: europe-west9
+      - run: |
+          sed -i "s|quelpoke-demian:latest|quelpoke-demian:${{ github.event.workflow_run.head_sha }}|; s|PROJECT_ID|${{ secrets.GCP_PROJECT_ID }}|" k8s/deployment.yaml
+          kubectl apply -f k8s/namespace.yaml
+          kubectl apply -f k8s/
+          kubectl -n quelpoke rollout status deployment/quelpoke

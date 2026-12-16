@@ -1,0 +1,13 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: quelpoke
+  namespace: quelpoke
+spec:
+  parentRefs:
+    - name: main-gateway
+      namespace: default
+  rules:
+    - backendRefs:
+        - name: quelpoke
+          port: 80
