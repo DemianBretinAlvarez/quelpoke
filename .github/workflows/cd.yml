@@ -1,23 +1,34 @@
-name: cd
+name: CD - Deploy quelpoke
+
 on:
   workflow_run:
-    workflows: [ci]
+    workflows: ["CI - Build Docker Image"]
     types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: google-github-actions/auth@v2
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
-      - uses: google-github-actions/get-gke-credentials@v2
+
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
         with:
           cluster_name: quelpoke-cluster
           location: europe-west9
-      - run: |
-          sed -i "s|:latest|:${{ github.event.workflow_run.head_sha }}|" k8s/deployment.yaml
-          kubectl apply -f k8s/namespace.yaml
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Deploy to GKE
+        run: |
           kubectl apply -f k8s/
-          kubectl -n quelpoke rollout status deployment/quelpoke --timeout=180s
+          kubectl rollout restart deployment/quelpoke -n ${{ vars.K8S_NAMESPACE }}
+          kubectl rollout status deployment/quelpoke -n ${{ vars.K8S_NAMESPACE }} --timeout=180s
