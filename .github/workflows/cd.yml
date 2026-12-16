@@ -1,7 +1,7 @@
 name: cd
 on:
   workflow_run:
-    workflows: [CI - Build Docker Image]
+    workflows: [ci]
     types: [completed]
 jobs:
   deploy:
@@ -17,7 +17,7 @@ jobs:
           cluster_name: quelpoke-cluster
           location: europe-west9
       - run: |
-          sed -i "s|quelpoke-demian:latest|quelpoke-demian:${{ github.event.workflow_run.head_sha }}|; s|PROJECT_ID|${{ secrets.GCP_PROJECT_ID }}|" k8s/deployment.yaml
+          sed -i "s|:latest|:${{ github.event.workflow_run.head_sha }}|" k8s/deployment.yaml
           kubectl apply -f k8s/namespace.yaml
           kubectl apply -f k8s/
-          kubectl -n quelpoke rollout status deployment/quelpoke
+          kubectl -n quelpoke rollout status deployment/quelpoke --timeout=180s
