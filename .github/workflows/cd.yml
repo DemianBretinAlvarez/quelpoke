@@ -1,7 +1,7 @@
 name: cd
 on:
   workflow_run:
-    workflows: [ci]
+    workflows: [CI - Build Docker Image]
     types: [completed]
 jobs:
   deploy:
