@@ -8,7 +8,7 @@ spec:
     - name: {{ .Values.gateway.name }}
       namespace: {{ .Values.gateway.namespace }}
   hostnames:
-    - {{ .Values.httproute.hostname | quote }}
+    - {{ .Values.httproute.hostname }}
   rules:
     - matches:
         - path:

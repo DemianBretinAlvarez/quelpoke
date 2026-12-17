@@ -14,5 +14,5 @@ gateway:
   namespace: infra
 
 httproute:
-  hostname: quelpoke.copy-paste.pro
+  hostname: "quelpoke.copy-paste.pro"
   path: /demian
