@@ -24,8 +24,8 @@ jobs:
         uses: google-github-actions/get-gke-credentials@v2
         with:
           cluster_name: quelpoke-cluster
-          location: ${{ vars.GKE_LOCATION }}
-          project_id: ${{ vars.GCP_PROJECT_ID }}
+          location: europe-west9
+          project_id: cs-poc-hpzdycpiqjyvinhrczvlwcn
 
       - name: Deploy to GKE
         run: |
